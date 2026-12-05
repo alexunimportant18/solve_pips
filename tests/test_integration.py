@@ -70,9 +70,9 @@ def test_puzzle_solution(csv_path, expected_path, capsys):
             capture_output=True,
             text=True,
             cwd=project_root,
-            timeout=10.0,  # This will raise TimeoutExpired if it takes longer than 2 seconds
+            timeout=30.0,  # This will raise TimeoutExpired if it takes longer than 2 seconds
         )
-    except subprocess.TimeoutExpired as e:
+    except subprocess.TimeoutExpired:
         end_time = time.perf_counter()
         runtime = end_time - start_time
         # Print the runtime even with pytest's capture

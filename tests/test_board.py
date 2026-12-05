@@ -2,6 +2,7 @@ import pytest
 
 from board import (
     Board,
+    MatchingDomino,
     find_possible_dominoes_with_greater_than,
     find_possible_dominoes_with_less_than,
     find_possible_dominoes_with_total_count,
@@ -156,45 +157,48 @@ def test_add_constraint_free_occupied_cell(empty_board):
 def test_find_possible_dominoes_with_total_count(sample_dominoes):
     result = find_possible_dominoes_with_total_count(sample_dominoes, count=2, value=3)
     assert result == {
-        (Domino(1, 2), (1, 2)),
-        (Domino(2, 3), (2,)),
-        (Domino(6, 1), (1,)),
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(2, 3), matching_dots=(2,)),
+        MatchingDomino(domino=Domino(6, 1), matching_dots=(1,)),
     }
 
     result = find_possible_dominoes_with_total_count(sample_dominoes, count=2, value=10)
     assert result == {
-        (Domino(3, 4), (4,)),
-        (Domino(4, 5), (4, 5)),
-        (Domino(5, 6), (5, 6)),
-        (Domino(6, 1), (6,)),
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(4,)),
+        MatchingDomino(domino=Domino(4, 5), matching_dots=(4, 5)),
+        MatchingDomino(domino=Domino(5, 6), matching_dots=(5, 6)),
+        MatchingDomino(domino=Domino(6, 1), matching_dots=(6,)),
     }
 
     result = find_possible_dominoes_with_total_count({Domino(1, 1)}, count=1, value=1)
-    assert result == {(Domino(1, 1), (1, 1))}
+    assert result == {MatchingDomino(domino=Domino(1, 1), matching_dots=(1, 1))}
 
 
 def test_find_possible_dominoes_with_less_than(sample_dominoes):
     result = find_possible_dominoes_with_less_than(sample_dominoes, count=2, value=4)
     assert result == {
-        (Domino(1, 2), (1, 2)),
-        (Domino(2, 3), (2,)),
-        (Domino(6, 1), (1,)),
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(2, 3), matching_dots=(2,)),
+        MatchingDomino(domino=Domino(6, 1), matching_dots=(1,)),
     }
 
     result = find_possible_dominoes_with_less_than(sample_dominoes, count=2, value=2)
     assert len(result) == 0
 
     result = find_possible_dominoes_with_less_than(sample_dominoes, count=2, value=3)
-    assert result == {(Domino(1, 2), (1,)), (Domino(6, 1), (1,))}
+    assert result == {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1,)),
+        MatchingDomino(domino=Domino(6, 1), matching_dots=(1,)),
+    }
 
     result = find_possible_dominoes_with_less_than(sample_dominoes, count=2, value=12)
     assert result == {
-        (Domino(1, 2), (1, 2)),
-        (Domino(2, 3), (2, 3)),
-        (Domino(3, 4), (3, 4)),
-        (Domino(4, 5), (4, 5)),
-        (Domino(5, 6), (5, 6)),
-        (Domino(6, 1), (1, 6)),
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(2, 3), matching_dots=(2, 3)),
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4)),
+        MatchingDomino(domino=Domino(4, 5), matching_dots=(4, 5)),
+        MatchingDomino(domino=Domino(5, 6), matching_dots=(5, 6)),
+        MatchingDomino(domino=Domino(6, 1), matching_dots=(1, 6)),
     }
 
 
@@ -203,27 +207,27 @@ def test_find_possible_dominoes_with_greater_than(sample_dominoes):
         sample_dominoes, count=2, value=10
     )
     assert result == {
-        (Domino(4, 5), (5,)),
-        (Domino(5, 6), (5, 6)),
-        (Domino(6, 1), (6,)),
+        MatchingDomino(domino=Domino(4, 5), matching_dots=(5,)),
+        MatchingDomino(domino=Domino(5, 6), matching_dots=(5, 6)),
+        MatchingDomino(domino=Domino(6, 1), matching_dots=(6,)),
     }
 
     result = find_possible_dominoes_with_greater_than(
         sample_dominoes, count=2, value=11
     )
     assert result == {
-        (Domino(5, 6), (6,)),
-        (Domino(6, 1), (6,)),
+        MatchingDomino(domino=Domino(5, 6), matching_dots=(6,)),
+        MatchingDomino(domino=Domino(6, 1), matching_dots=(6,)),
     }
 
     result = find_possible_dominoes_with_greater_than(sample_dominoes, 2, 2)
     assert result == {
-        (Domino(1, 2), (1, 2)),
-        (Domino(6, 1), (1, 6)),
-        (Domino(2, 3), (2, 3)),
-        (Domino(3, 4), (3, 4)),
-        (Domino(4, 5), (4, 5)),
-        (Domino(5, 6), (5, 6)),
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(6, 1), matching_dots=(1, 6)),
+        MatchingDomino(domino=Domino(2, 3), matching_dots=(2, 3)),
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4)),
+        MatchingDomino(domino=Domino(4, 5), matching_dots=(4, 5)),
+        MatchingDomino(domino=Domino(5, 6), matching_dots=(5, 6)),
     }
 
 
@@ -235,7 +239,7 @@ def test_generate_possible_dominoes_total_constraint():
     )
     board.add_constraint(constraint)
     board.generate_possible_dominoes(dominoes)
-    expected_dominoes = {(Domino(1, 2), (1, 2))}
+    expected_dominoes = {MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))}
     assert board.possible_dominoes[0][0] == expected_dominoes
     assert board.possible_dominoes[0][1] == expected_dominoes
 
@@ -249,9 +253,9 @@ def test_generate_possible_dominoes_equal_constraint():
     board.add_constraint(constraint)
     board.generate_possible_dominoes(dominoes)
     expected_dominoes = {
-        (Domino(1, 1), (1, 1)),
-        (Domino(1, 2), (1, 2)),
-        (Domino(2, 2), (2, 2)),
+        MatchingDomino(domino=Domino(1, 1), matching_dots=(1, 1)),
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(2, 2), matching_dots=(2, 2)),
     }
     assert board.possible_dominoes[0][0] == expected_dominoes
     assert board.possible_dominoes[0][1] == expected_dominoes
@@ -274,7 +278,11 @@ def test_generate_possible_dominoes_lt_constraint():
     )
     board.add_constraint(constraint)
     board.generate_possible_dominoes(dominoes)
-    expected_dominoes = {Domino(1, 2), Domino(3, 4)}
+    expected_dominoes = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3,)),
+    }
+
     assert board.possible_dominoes[0][0] == expected_dominoes
     assert board.possible_dominoes[0][1] == expected_dominoes
 
@@ -287,22 +295,30 @@ def test_generate_possible_dominoes_gt_constraint():
     )
     board.add_constraint(constraint)
     board.generate_possible_dominoes(dominoes)
-    expected_dominoes = {(Domino(3, 4), (3, 4)), (Domino(5, 6), (5, 6))}
+    expected_dominoes = {
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4)),
+        MatchingDomino(domino=Domino(5, 6), matching_dots=(5, 6)),
+    }
     assert board.possible_dominoes[0][0] == expected_dominoes
     assert board.possible_dominoes[0][1] == expected_dominoes
 
 
 def test_print_possible_dominoes(capsys):
     board = Board(width=2, height=1)
-    domino_set = {Domino(1, 2), Domino(3, 4)}
-    board.possible_dominoes[0][0] = domino_set
-    board.possible_dominoes[0][1] = {Domino(5, 6)}
+    domino_set_0_0 = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4)),
+    }
+    domino_set_0_1 = {MatchingDomino(domino=Domino(5, 6), matching_dots=(5, 6))}
+    board.possible_dominoes[0][0] = domino_set_0_0
+    board.possible_dominoes[0][1] = domino_set_0_1
     board.print_possible_dominoes()
     captured = capsys.readouterr()
 
     assert "0,0:" in captured.out
-    assert str(domino_set) in captured.out
-    assert f"0,1: {{{Domino(5, 6)}}}\n" in captured.out
+    assert str(domino_set_0_0) in captured.out
+    assert "0,1:" in captured.out
+    assert str(domino_set_0_1) in captured.out
 
 
 def test_print_constraints(capsys):
@@ -337,10 +353,22 @@ def test_find_next_empty_cell_one_empty():
 
 def test_find_next_empty_cell_sorted_by_possibilities():
     board = Board(2, 2)
-    board.possible_dominoes[0][0] = {Domino(1, 2), Domino(3, 4)}
-    board.possible_dominoes[0][1] = {Domino(1, 2)}
-    board.possible_dominoes[1][0] = {Domino(1, 2), Domino(3, 4), Domino(5, 6)}
-    board.possible_dominoes[1][1] = {Domino(1, 2), Domino(3, 4)}
+    board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4)),
+    }
+    board.possible_dominoes[0][1] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+    }
+    board.possible_dominoes[1][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4)),
+        MatchingDomino(domino=Domino(5, 6), matching_dots=(5, 6)),
+    }
+    board.possible_dominoes[1][1] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2)),
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4)),
+    }
     board.sort_positions()
     assert board.find_next_empty_cell() == Position(row=0, col=1)
 
@@ -627,9 +655,6 @@ def test_check_constraint_gt_partial_fail_max_possible_too_low():
     board.board[0][0] = (
         0  # Even if we add 6, max sum is 6 which is only equal to 5 (not >5)
     )
-    constraint = Constraint(
-        ConstraintType.GT, [Position(row=0, col=0), Position(row=0, col=1)], 5
-    )
     # is_partial=True: max possible sum is 6, which is not >5 (wait, 0+6=6>5, let's use 0 and required 6)
     constraint2 = Constraint(
         ConstraintType.GT, [Position(row=0, col=0), Position(row=0, col=1)], 6
@@ -671,11 +696,14 @@ def test_generate_possible_dominoes_value_constraint(empty_board):
 
     # Only dominoes that contain a 3 should be possible
     possible = empty_board.possible_dominoes[0][0]
-    assert possible == {(Domino(3, 4), (3,)), (Domino(3, 3), (3, 3))}
+    assert possible == {
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3,)),
+        MatchingDomino(domino=Domino(3, 3), matching_dots=(3, 3)),
+    }
     assert len(possible) == 2
 
 
-def test_generate_possible_dominoes_lt_constraint(empty_board):
+def test_generate_possible_dominoes_lt_constraint_2(empty_board):
     """Test that generate_possible_dominoes correctly filters dominoes for LT constraint (lines 379-387)."""
     from domino import Domino
 
@@ -711,9 +739,13 @@ def test_place_domino_rolls_back_on_partial_constraint_violation(empty_board):
     # Setup the specific domino we want to place in possible_dominoes
     # This ensures we pass the initial checks and reach the partial constraint check
     empty_board.possible_dominoes[0][0] = {
-        Domino(1, 3)
+        MatchingDomino(domino=Domino(1, 3), matching_dots=(3,)),
+        MatchingDomino(domino=Domino(2, 3), matching_dots=(2, 3)),
     }  # Sum is 4, but constraint requires total 5 - wait, 1+3=4 <5, which will fail
-    empty_board.possible_dominoes[0][1] = {Domino(1, 3)}
+    empty_board.possible_dominoes[0][1] = {
+        MatchingDomino(domino=Domino(1, 3), matching_dots=(3,)),
+        MatchingDomino(domino=Domino(2, 3), matching_dots=(2, 3)),
+    }
 
     available_dominoes = [Domino(1, 3), Domino(2, 3)]
 
@@ -759,7 +791,7 @@ def test_place_domino_start_position_out_of_bounds(empty_board):
     assert result is False
 
 
-def test_place_domino_start_position_already_occupied(empty_board):
+def test_place_domino_start_position_already_occupied_2(empty_board):
     """Test that place_domino fails when the start cell is already occupied."""
     from direction import Direction
     from domino import Domino
@@ -776,13 +808,15 @@ def test_place_domino_start_position_already_occupied(empty_board):
     assert result is False
 
 
-def test_place_domino_domino_not_possible_at_start(empty_board):
+def test_place_domino_domino_not_possible_at_start_2(empty_board):
     """Test that place_domino fails when domino isn't in possible_dominoes for start position."""
     from direction import Direction
     from domino import Domino
 
     # Set possible dominoes to something else that doesn't include our domino or its reverse
-    empty_board.possible_dominoes[0][0] = {Domino(3, 4)}
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4))
+    }
     result = empty_board.place_domino(
         Domino(1, 2),
         Position(row=0, col=0),
@@ -799,7 +833,9 @@ def test_place_domino_second_position_out_of_bounds_north(empty_board):
     from domino import Domino
 
     # Setup start position to have domino in possible_dominoes
-    empty_board.possible_dominoes[0][0] = {Domino(1, 2)}
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))
+    }
     # Try to place north from (0,0) - would go to (-1,0) which is out of bounds
     result = empty_board.place_domino(
         Domino(1, 2),
@@ -817,8 +853,10 @@ def test_place_domino_second_position_already_occupied(empty_board):
     from domino import Domino
 
     # Setup possible dominoes
-    empty_board.possible_dominoes[0][0] = {Domino(1, 2)}
-    empty_board.possible_dominoes[0][1] = {Domino(1, 2)}
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))
+    }
+    empty_board.possible_dominoes[0][1] = {}
     # Occupy the second cell first
     empty_board.board[0][1] = 5
     result = empty_board.place_domino(
@@ -837,8 +875,12 @@ def test_place_domino_domino_not_possible_at_second(empty_board):
     from domino import Domino
 
     # Setup only the first cell to have the domino in possible_dominoes
-    empty_board.possible_dominoes[0][0] = {Domino(1, 2)}
-    empty_board.possible_dominoes[0][1] = {Domino(3, 4)}  # Different domino
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))
+    }
+    empty_board.possible_dominoes[0][1] = {
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4))  # Different domino
+    }
     result = empty_board.place_domino(
         Domino(1, 2),
         Position(row=0, col=0),
@@ -855,8 +897,12 @@ def test_place_domino_success_with_all_directions(empty_board):
     from domino import Domino
 
     # Test EAST
-    empty_board.possible_dominoes[0][0] = {(Domino(1, 2), (1, 2))}
-    empty_board.possible_dominoes[0][1] = {(Domino(1, 2), (1, 2))}
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))
+    }
+    empty_board.possible_dominoes[0][1] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))
+    }
     result1 = empty_board.place_domino(
         Domino(1, 2),
         Position(row=0, col=0),
@@ -872,8 +918,12 @@ def test_place_domino_success_with_all_directions(empty_board):
     empty_board.color_index = 0
 
     # Test SOUTH
-    empty_board.possible_dominoes[1][0] = {(Domino(3, 4), (3, 4))}
-    empty_board.possible_dominoes[0][0] = {(Domino(3, 4), (3, 4))}
+    empty_board.possible_dominoes[1][0] = {
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4))
+    }
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4))
+    }
     result2 = empty_board.place_domino(
         Domino(3, 4),
         Position(row=0, col=0),
@@ -889,8 +939,12 @@ def test_place_domino_success_with_all_directions(empty_board):
     empty_board.color_index = 0
 
     # Test WEST
-    empty_board.possible_dominoes[0][1] = {(Domino(5, 6), (5, 6))}
-    empty_board.possible_dominoes[0][0] = {(Domino(5, 6), (5, 6))}
+    empty_board.possible_dominoes[0][1] = {
+        MatchingDomino(domino=Domino(5, 6), matching_dots=(5, 6))
+    }
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(5, 6), matching_dots=(5, 6))
+    }
     result3 = empty_board.place_domino(
         Domino(5, 6),
         Position(row=0, col=1),
@@ -906,8 +960,12 @@ def test_place_domino_success_with_all_directions(empty_board):
     empty_board.color_index = 0
 
     # Test NORTH
-    empty_board.possible_dominoes[1][0] = {(Domino(4, 5), (4, 5))}
-    empty_board.possible_dominoes[0][0] = {(Domino(4, 5), (4, 5))}
+    empty_board.possible_dominoes[1][0] = {
+        MatchingDomino(domino=Domino(4, 5), matching_dots=(4, 5))
+    }
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(4, 5), matching_dots=(4, 5))
+    }
     result4 = empty_board.place_domino(
         Domino(4, 5),
         Position(row=1, col=0),
@@ -963,7 +1021,9 @@ def test_place_domino_domino_not_possible_at_start(empty_board):
     from domino import Domino
 
     # Make only certain dominoes possible at (0,0)
-    empty_board.possible_dominoes[0][0] = {Domino(3, 4), Domino(5, 6)}
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4))
+    }
 
     # Try to place a domino that's not in possible_dominoes
     result = empty_board.place_domino(
@@ -982,8 +1042,12 @@ def test_place_domino_end_position_out_of_bounds(empty_board):
     from domino import Domino
 
     # First set possible dominoes so the initial checks pass
-    empty_board.possible_dominoes[0][0] = {Domino(1, 2)}
-    empty_board.possible_dominoes[0][1] = {Domino(1, 2)}
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))
+    }
+    empty_board.possible_dominoes[0][1] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))
+    }
 
     # Try to place north from (0,0) - would go to row -1
     result = empty_board.place_domino(
@@ -1012,8 +1076,10 @@ def test_place_domino_end_position_already_occupied(empty_board):
     from domino import Domino
 
     # Set possible dominoes
-    empty_board.possible_dominoes[0][0] = {Domino(1, 2)}
-    empty_board.possible_dominoes[0][1] = {Domino(1, 2)}
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))
+    }
+    empty_board.possible_dominoes[0][1] = {}
     # Occupy the end cell
     empty_board.board[0][1] = 5
 
@@ -1033,8 +1099,12 @@ def test_place_domino_domino_not_possible_at_end(empty_board):
     from domino import Domino
 
     # Make domino possible at start but not at end
-    empty_board.possible_dominoes[0][0] = {Domino(1, 2)}
-    empty_board.possible_dominoes[0][1] = {Domino(3, 4)}  # Different dominoes allowed
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1, 2))
+    }
+    empty_board.possible_dominoes[0][1] = {
+        MatchingDomino(domino=Domino(3, 4), matching_dots=(3, 4))
+    }  # Different dominoes allowed
 
     result = empty_board.place_domino(
         Domino(1, 2),
@@ -1052,8 +1122,12 @@ def test_place_domino_all_directions_work(empty_board):
     from domino import Domino
 
     # Test EAST (already tested, but test SOUTH here)
-    empty_board.possible_dominoes[0][0] = {(Domino(1, 2), (1,))}
-    empty_board.possible_dominoes[1][0] = {(Domino(1, 2), (2,))}  # cell below (0,0)
+    empty_board.possible_dominoes[0][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(1,))
+    }
+    empty_board.possible_dominoes[1][0] = {
+        MatchingDomino(domino=Domino(1, 2), matching_dots=(2,))
+    }  # cell below (0,0)
 
     result = empty_board.place_domino(
         Domino(1, 2),

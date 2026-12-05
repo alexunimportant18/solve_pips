@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import Enum, auto
 
 from position import Position
 
@@ -17,14 +17,14 @@ class ConstraintType(Enum):
         VALUE: The cell must contain a specific pip value.
     """
 
-    EQUAL = 1
-    TOTAL = 2
-    FREE = 3
-    DEAD = 4
-    LT = 5
-    GT = 6
-    NE = 7
-    VALUE = 8
+    EQUAL = auto()
+    TOTAL = auto()
+    FREE = auto()
+    DEAD = auto()
+    LT = auto()
+    GT = auto()
+    NE = auto()
+    VALUE = auto()
 
 
 class Constraint:

@@ -1,5 +1,3 @@
-import pytest
-
 from board import find_combinations_with_total
 
 

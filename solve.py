@@ -3,7 +3,6 @@ import logging
 from board import Board
 from direction import Direction
 from domino import Domino, reverse_domino
-from position import Position
 
 # Memoization cache to store failed board states, it can save up to 33% time
 cache_stats = {"failed_states": set(), "call_saved": 0, "call_total": 0}
@@ -67,7 +66,7 @@ def solve(
         domino_to_remove = None
         if (
             any(
-                candidate_domino == d[0]
+                candidate_domino == d.domino
                 for d in board.possible_dominoes[position.row][position.col]
             )
             # or reverse_domino(candidate_domino)  #

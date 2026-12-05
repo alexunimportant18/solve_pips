@@ -1,0 +1,19 @@
+dominoes=[[1|1], [6|5], [6|0], [5|2], [2|2]]
+Board =
+| . | . | X | X |
+|< 6| = |+ 2|+ 2|
+| X | = | = | = |
+| X | X | X | = |
+
+Solution found!
+
+Answer =
+| 6| 6|  |  |
+| 0| 5| 1| 1|
+|  | 5| 2| 2|
+|  |  |  | 2|
+
+
+Cache statistics:
+  Total function calls: 7
+  Function calls cached: 0 (0.00%)

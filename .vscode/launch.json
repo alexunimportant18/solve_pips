@@ -1,13 +1,13 @@
 {
-    "configurations": [
-        {
-            "name": "Python Debugger: Solve Pips with Arguments",
-            "type": "debugpy",
-            "request": "launch",
-            "python": "${workspaceFolder}/.venv/bin/python",
-            "program": "${workspaceFolder}/solve_pips.py",
-            "console": "integratedTerminal",
-            "args": "--debug -c easy.csv"
-        }
-    ]
+  "configurations": [
+    {
+      "name": "Python Debugger: Solve Pips with Arguments",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "program": "${workspaceFolder}/solve_pips.py",
+      "console": "integratedTerminal",
+      "args": "--debug -c easy.csv"
+    }
+  ]
 }

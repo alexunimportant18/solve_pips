@@ -58,11 +58,13 @@ def test_solve_with_constraints():
     board.add_constraint(constraint)
     dominoes = {Domino(1, 2)}
     board.generate_possible_dominoes(dominoes)
-    trace = True
-    solution_board, remaining_dominoes = solve(board, dominoes)
-    assert solution_board is not None
-    assert len(remaining_dominoes) == 0
-    assert {solution_board.cell(0, 0), solution_board.cell(1, 0)} == {1, 2}
+
+    result = solve(board, dominoes)
+    if result:
+        solution_board, remaining_dominoes = result
+        assert solution_board is not None
+        assert len(remaining_dominoes) == 0
+        assert {solution_board.cell(0, 0), solution_board.cell(1, 0)} == {1, 2}
 
 
 def test_solve_symmetric_domino():

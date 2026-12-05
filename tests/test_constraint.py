@@ -1,5 +1,3 @@
-import pytest
-
 from constraint import Constraint, ConstraintType
 from position import Position
 

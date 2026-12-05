@@ -6,7 +6,7 @@ from termcolor import colored
 from combination import Combination
 from constraint import Constraint, ConstraintType
 from direction import Direction
-from domino import Domino, Side, value_distribution
+from domino import Domino, value_distribution
 from position import Position
 
 color_sequence = [
@@ -20,6 +20,21 @@ color_sequence = [
     "light_green",
     "light_blue",
 ]
+
+
+class MatchingDomino:
+    def __init__(self, domino: Domino, matching_dots: tuple[int, ...]):
+        self.domino = domino
+        self.matching_dots = matching_dots
+
+    def __hash__(self):
+        return hash((self.domino, self.matching_dots))
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, MatchingDomino):
+            return False
+        return self.domino == other.domino and self.matching_dots == other.matching_dots
+
 
 trace = False
 
@@ -73,72 +88,28 @@ def find_combinations_with_total(n: int, t: int) -> list[Combination]:
 
 
 def group_possible_dominoes(
-    possible_dominoes: set[tuple[Domino, tuple[int, ...]]],
-) -> set[tuple[Domino, tuple[int, ...]]]:
+    possible_dominoes: set[MatchingDomino],
+) -> set[MatchingDomino]:
     # combine the sides for same domino
 
-    result: dict[Domino, tuple[int, ...]] = {}
-    for domino, sides in possible_dominoes:
-        if result.get(domino, None) is None:
-            result[domino] = tuple(sides)
+    consolidated: dict[Domino, tuple[int, ...]] = {}
+    for matching_domino in possible_dominoes:
+        domino = matching_domino.domino
+        dots = matching_domino.matching_dots
+        if consolidated.get(domino, None) is None:
+            consolidated[domino] = dots
         else:
-            result[domino] = tuple(set(result[domino] + sides))
+            consolidated[domino] = tuple(set(consolidated[domino] + dots))
 
-    return set(result.items())
-
-
-def find_subset_of_possible_dominoes_in_combination_old(
-    combination: Combination, dominoes: set[Domino]
-) -> set[tuple[Domino, tuple[int, ...]]]:
-    """Finds dominoes that can satisfy the values in a specific combination.
-
-    Args:
-        combination (Combination): A list of values that must be filled.
-        dominoes (set[Domino]): The set of available dominoes to choose from.
-
-    Returns:
-        set[Domino]: The set of dominoes that can be used to form the combination.
-    """
-    possible_dominoes: set[tuple[Domino, tuple[int, ...]]] = set()
-    if len(combination) == 0:
-        return possible_dominoes
-
-    value: int = combination[0]
-    domino_list = list(dominoes)
-
-    for domino in domino_list:
-        if domino.left == value or domino.right == value:
-            sides = []
-            if domino.left == value:
-                sides.append(domino.left)
-            if domino.right == value:
-                sides.append(domino.right)
-            possible_dominoes.add((domino, tuple(sides)))
-
-            remaining_dominoes = dominoes - {domino}
-
-            # remaining_combination = combination.copy()
-            # remaining_combination.remove(value)
-            remaining_combination = [v for v in combination if v != value]
-
-            other_value = domino.right if domino.left == value else domino.left
-            if other_value in remaining_combination:
-                remaining_combination.remove(other_value)
-
-            if len(remaining_combination) > 0 and len(remaining_dominoes) > 0:
-                possible_dominoes.update(
-                    find_subset_of_possible_dominoes_in_combination(
-                        remaining_combination, remaining_dominoes
-                    )
-                )
-
-    result = group_possible_dominoes(possible_dominoes)
+    result: set[MatchingDomino] = set()
+    for domino, dots in consolidated.items():
+        result.add(MatchingDomino(domino=domino, matching_dots=dots))
     return result
 
 
 def find_subset_of_possible_dominoes_in_combination(
     combination: Combination, dominoes: set[Domino]
-) -> set[tuple[Domino, tuple[int, ...]]]:
+) -> set[MatchingDomino]:
     """Finds dominoes that can satisfy the values in a specific combination.
 
     Args:
@@ -148,7 +119,7 @@ def find_subset_of_possible_dominoes_in_combination(
     Returns:
         set[Domino]: The set of dominoes that can be used to form the combination.
     """
-    possible_dominoes: set[tuple[Domino, tuple[int, ...]]] = set()
+    possible_dominoes: set[MatchingDomino] = set()
     if len(combination) == 0:
         return possible_dominoes
 
@@ -157,12 +128,14 @@ def find_subset_of_possible_dominoes_in_combination(
 
     for domino in domino_list:
         if domino.left == value or domino.right == value:
-            sides = []
+            dots = []
             if domino.left in combination:
-                sides.append(domino.left)
+                dots.append(domino.left)
             if domino.right in combination:
-                sides.append(domino.right)
-            possible_dominoes.add((domino, tuple(sides)))
+                dots.append(domino.right)
+            possible_dominoes.add(
+                MatchingDomino(domino=domino, matching_dots=tuple(dots))
+            )
 
             remaining_dominoes = dominoes - {domino}
 
@@ -185,7 +158,7 @@ def find_subset_of_possible_dominoes_in_combination(
 
 def find_possible_dominoes_with_total_count(
     dominoes: set[Domino], count: int, value: int | None
-) -> set[tuple[Domino, tuple[int, ...]]]:
+) -> set[MatchingDomino]:
     """Finds dominoes that can sum to a specific total given a number of cells.
 
     Args:
@@ -202,7 +175,7 @@ def find_possible_dominoes_with_total_count(
     if value is None:
         raise ValueError("value must be provided")
 
-    result: set[tuple[Domino, tuple[int, ...]]] = set()
+    result: set[MatchingDomino] = set()
     combinations: list[Combination] = find_combinations_with_total(count, value)
 
     for combination in combinations:
@@ -216,7 +189,7 @@ def find_possible_dominoes_with_total_count(
 
 def find_possible_dominoes_with_less_than(
     dominoes: set[Domino], count: int, value: int | None
-) -> set[tuple[Domino, tuple[int, ...]]]:
+) -> set[MatchingDomino]:
     """Finds dominoes that can sum to less than a specific value.
 
     Args:
@@ -233,7 +206,7 @@ def find_possible_dominoes_with_less_than(
     if value is None:
         raise ValueError("value must be provided")
 
-    result: set[tuple[Domino, tuple[int, ...]]] = set()
+    result: set[MatchingDomino] = set()
     for i in range(0, value):
         combinations: list[Combination] = find_combinations_with_total(count, i)
         for combination in combinations:
@@ -251,7 +224,7 @@ def find_possible_dominoes_with_less_than(
 
 def find_possible_dominoes_with_greater_than(
     dominoes: set[Domino], count: int, value: int | None
-) -> set[tuple[Domino, tuple[int, ...]]]:
+) -> set[MatchingDomino]:
     """Finds dominoes that can sum to more than a specific value.
 
     Args:
@@ -266,7 +239,7 @@ def find_possible_dominoes_with_greater_than(
     if value is None:
         raise ValueError("value must be provided")
 
-    result: set[tuple[Domino, tuple[int, ...]]] = set()
+    result: set[MatchingDomino] = set()
     upperbound: int = count * 6 + 1
     for i in range(value + 1, upperbound):
         combinations: list[Combination] = find_combinations_with_total(count, i)
@@ -298,7 +271,7 @@ class Board:
         constraint_list (list[Constraint]): All active constraints on the board.
         board (list[list[int | None]]): Grid of pip values.
         constraints (list[list[Constraint]]): Grid of constraints per cell.
-        possible_dominoes (set[tuple[Domino, tuple[int, ...]]]): Pre-calculated valid dominoes per cell.
+        possible_dominoes (set[MatchingDomino]): Pre-calculated valid dominoes per cell.
         sorted_positions (list[Position]): Positions sorted by constraint restrictiveness.
         cell_colors (list[list[str]]): Colors assigned to cells for visualization.
         color_index (int): Current index in the color sequence.
@@ -324,7 +297,7 @@ class Board:
             ]
             for row in range(self.n_row)
         ]
-        self.possible_dominoes: list[list[set[tuple[Domino, tuple[int, ...]]]]] = [
+        self.possible_dominoes: list[list[set[MatchingDomino]]] = [
             [set() for _ in range(self.n_col)] for _ in range(self.n_row)
         ]
         self.sorted_positions: list[Position] = []
@@ -413,12 +386,13 @@ class Board:
         for constraint in self.constraint_list:
             match constraint.constraint_type:
                 case ConstraintType.FREE | ConstraintType.NE:
-                    available_dominoes_with_sides: set[
-                        tuple[Domino, tuple[int, ...]]
-                    ] = set()
+                    available_dominoes_with_sides: set[MatchingDomino] = set()
                     for domino in available_dominoes:
                         available_dominoes_with_sides.add(
-                            (domino, (domino.left, domino.right))
+                            MatchingDomino(
+                                domino=domino,
+                                matching_dots=(domino.left, domino.right),
+                            )
                         )
                     for position in constraint.positions:
                         self.possible_dominoes[position.row][position.col] = (
@@ -427,7 +401,7 @@ class Board:
 
                 case ConstraintType.VALUE:
                     for position in constraint.positions:
-                        possible_dominoes: set[tuple[Domino, tuple[int, ...]]] = set()
+                        possible_dominoes: set[MatchingDomino] = set()
                         for d in available_dominoes:
                             sides = []
                             if d.left == constraint.value:
@@ -436,24 +410,30 @@ class Board:
                                 sides.append(d.right)
 
                             if sides:
-                                possible_dominoes.add((d, tuple(sides)))
+                                possible_dominoes.add(
+                                    MatchingDomino(domino=d, matching_dots=tuple(sides))
+                                )
                         self.possible_dominoes[position.row][position.col] = (
                             possible_dominoes
                         )
 
                 case ConstraintType.EQUAL:
                     minimum_count = len(constraint.positions)
-                    possible_dominoes: set[tuple[Domino, tuple[int, ...]]] = set()
+                    possible_dominoes: set[MatchingDomino] = set()  # type: ignore[no-redef]
                     for i in distribution.keys():
                         if distribution[i] >= minimum_count:
                             for domino in available_dominoes:
-                                sides: list[int] = []
+                                sides: list[int] = []  # type: ignore[no-redef]
                                 if domino.left == i:
                                     sides.append(domino.left)
                                 if domino.right == i:
                                     sides.append(domino.right)
                                 if sides:
-                                    possible_dominoes.add((domino, tuple(sides)))
+                                    possible_dominoes.add(
+                                        MatchingDomino(
+                                            domino=domino, matching_dots=tuple(sides)
+                                        )
+                                    )
 
                     possible_dominoes = group_possible_dominoes(possible_dominoes)
                     for position in constraint.positions:
@@ -464,7 +444,7 @@ class Board:
                 case ConstraintType.TOTAL:
                     count = len(constraint.positions)
                     value = constraint.value
-                    possible_dominoes: set[tuple[Domino, tuple[int, ...]]] = (
+                    possible_dominoes: set[MatchingDomino] = (  # type: ignore[no-redef]
                         find_possible_dominoes_with_total_count(
                             available_dominoes, count, value
                         )
@@ -475,9 +455,9 @@ class Board:
                         )
 
                 case ConstraintType.LT:
-                    count: int = len(constraint.positions)
-                    value: int | None = constraint.value
-                    possible_dominoes: set[tuple[Domino, tuple[int, ...]]] = (
+                    count: int = len(constraint.positions)  # type: ignore[no-redef]
+                    value: int | None = constraint.value  # type: ignore[no-redef]
+                    possible_dominoes: set[MatchingDomino] = (  # type: ignore[no-redef]
                         find_possible_dominoes_with_less_than(
                             available_dominoes, count, value
                         )
@@ -488,9 +468,9 @@ class Board:
                         )
 
                 case ConstraintType.GT:
-                    count: int = len(constraint.positions)
-                    value: int | None = constraint.value
-                    possible_dominoes: set[tuple[Domino, tuple[int, ...]]] = (
+                    count: int = len(constraint.positions)  # type: ignore[no-redef]
+                    value: int | None = constraint.value  # type: ignore[no-redef]
+                    possible_dominoes: set[MatchingDomino] = (  # type: ignore[no-redef]
                         find_possible_dominoes_with_greater_than(
                             available_dominoes, count, value
                         )
@@ -541,7 +521,7 @@ class Board:
             return False
 
         if (
-            not any(domino == d[0] for d in self.possible_dominoes[row1][col1])
+            not any(domino == d.domino for d in self.possible_dominoes[row1][col1])
             # and reverse_domino(domino) not in self.possible_dominoes[row1][col1]
         ):
             logging.debug(f"Domino {domino} is not possible at {position}")
@@ -576,7 +556,7 @@ class Board:
                     return False
 
         if (
-            not any(domino == d[0] for d in self.possible_dominoes[row2][col2])
+            not any(domino == d.domino for d in self.possible_dominoes[row2][col2])
             # domino not in self.possible_dominoes[row2][col2]
             # and reverse_domino(domino) not in self.possible_dominoes[row2][col2]
         ):
@@ -587,14 +567,14 @@ class Board:
         possible_dominoes_1 = self.possible_dominoes[row1][col1]
         dot_set_1 = None
         for possible_dominoes in possible_dominoes_1:
-            if domino == possible_dominoes[0]:
-                dot_set_1 = set(possible_dominoes[1])
+            if domino == possible_dominoes.domino:
+                dot_set_1 = possible_dominoes.matching_dots
 
         possible_dominoes_2 = self.possible_dominoes[row2][col2]
         dot_set_2 = None
         for possible_dominoes in possible_dominoes_2:
-            if domino == possible_dominoes[0]:
-                dot_set_2 = set(possible_dominoes[1])
+            if domino == possible_dominoes.domino:
+                dot_set_2 = possible_dominoes.matching_dots
 
         if dot_set_1 and dot_set_2:
             if domino.left not in dot_set_1 or domino.right not in dot_set_2:

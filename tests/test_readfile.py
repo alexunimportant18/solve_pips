@@ -1,5 +1,3 @@
-import tomllib
-
 import pytest
 
 from board import Board
@@ -147,48 +145,48 @@ def test_is_valid_constraint():
     from readfile import is_valid_constraint
 
     # Test empty string
-    assert is_valid_constraint("") == False
-    assert is_valid_constraint("   ") == False
+    assert not is_valid_constraint("")
+    assert not is_valid_constraint("   ")
 
     # Test valid digits (0-6)
-    assert is_valid_constraint("0") == True
-    assert is_valid_constraint("3") == True
-    assert is_valid_constraint("6") == True
-    assert is_valid_constraint("7") == False  # 7 is invalid
-    assert is_valid_constraint("-1") == False
+    assert is_valid_constraint("0")
+    assert is_valid_constraint("3")
+    assert is_valid_constraint("6")
+    assert not is_valid_constraint("7")  # 7 is invalid
+    assert not is_valid_constraint("-1")
 
     # Test . and X/x
-    assert is_valid_constraint(".") == True
-    assert is_valid_constraint("X") == True
-    assert is_valid_constraint("x") == True
+    assert is_valid_constraint(".")
+    assert is_valid_constraint("X")
+    assert is_valid_constraint("x")
 
     # Test constraints that are too short
-    assert is_valid_constraint("a") == False  # single char, not digit/.x
-    assert is_valid_constraint("<") == False  # single operator
+    assert not is_valid_constraint("a")  # single char, not digit/.x
+    assert not is_valid_constraint("<")  # single operator
 
     # Test invalid operator
-    assert is_valid_constraint("a?5") == False  # unknown operator
+    assert not is_valid_constraint("a?5")  # unknown operator
 
     # Test = and ! constraints
     # Valid cases: "a=", "a=="
-    assert is_valid_constraint("a=") == True  # len 2, starts with alpha
-    assert is_valid_constraint("A!") == True
-    assert is_valid_constraint("a==") == True  # len 3, ends with =
-    assert is_valid_constraint("A!=") == True
+    assert is_valid_constraint("a=")  # len 2, starts with alpha
+    assert is_valid_constraint("A!")
+    assert is_valid_constraint("a==")  # len 3, ends with =
+    assert is_valid_constraint("A!=")
 
     # Invalid =/! cases
-    assert is_valid_constraint("1=") == False  # starts with digit, not alpha
-    assert is_valid_constraint("a==x") == False  # len >3, invalid suffix
-    assert is_valid_constraint("a!x") == False  # third char not = for len 3
-    assert is_valid_constraint("=") == False  # just =
+    assert not is_valid_constraint("1=")  # starts with digit, not alpha
+    assert not is_valid_constraint("a==x")  # len >3, invalid suffix
+    assert not is_valid_constraint("a!x")  # third char not = for len 3
+    assert not is_valid_constraint("=")  # just =
 
     # Test other operators (<, >, +) - need len >=3, starts with alpha, rest digits
-    assert is_valid_constraint("a<5") == True
-    assert is_valid_constraint("A>10") == True
-    assert is_valid_constraint("b+3") == True
-    assert is_valid_constraint("1<5") == False  # starts with digit
-    assert is_valid_constraint("a<x") == False  # suffix not digits
-    assert is_valid_constraint("a<") == False  # len 2, missing suffix
+    assert is_valid_constraint("a<5")
+    assert is_valid_constraint("A>10")
+    assert is_valid_constraint("b+3")
+    assert not is_valid_constraint("1<5")  # starts with digit
+    assert not is_valid_constraint("a<x")  # suffix not digits
+    assert not is_valid_constraint("a<")  # len 2, missing suffix
 
 
 def test_get_puzzle_reader():

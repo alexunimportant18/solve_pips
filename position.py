@@ -1,5 +1,3 @@
-from collections import namedtuple
-
 from pydantic import BaseModel
 
 
@@ -10,6 +8,7 @@ class Position(BaseModel):
         row (int): The row index of the position.
         col (int): The column index of the position.
     """
+
     row: int
     col: int
 
