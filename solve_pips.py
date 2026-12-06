@@ -2,7 +2,7 @@ import logging
 from argparse import Namespace
 
 from options import Options
-from readfile import read_csv, read_toml
+from readfile import read_csv
 from solve import cache_stats, solve
 
 
@@ -41,14 +41,11 @@ def main():
     board = None
     dominoes = []
 
-    if opt.toml_file:
-        board, dominoes = read_toml(opt.toml_file)
-
     if opt.csv_file:
         board, dominoes = read_csv(opt.csv_file)
 
-    if not opt.toml_file and not opt.csv_file:
-        raise ValueError("Either toml_file or csv_file must be provided")
+    if not opt.csv_file:
+        raise ValueError("Csv_file must be provided")
 
     if dominoes and board:
         print(f"{dominoes=}")

@@ -3,116 +3,7 @@ import pytest
 from board import Board
 from constraint import ConstraintType
 from domino import Domino
-from readfile import read_csv, read_toml
-
-
-@pytest.fixture
-def create_test_toml(tmp_path):
-    def _create_file(content):
-        path = tmp_path / "test_config.toml"
-        path.write_text(content)
-        return str(path)
-
-    return _create_file
-
-
-def test_read_toml_success(create_test_toml):
-    content = """
-[board]
-layout = [
-  "A.B",
-  "xEC",
-]
-
-[constraints]
-A = "<5"
-B = ">2"
-C = "+3"
-E = "=="
-
-[dominoes]
-tiles = [
-  "12",
-  "34",
-]
-"""
-    filename = create_test_toml(content)
-    board, dominoes = read_toml(filename)
-
-    assert isinstance(board, Board)
-    assert board.n_row == 2
-    assert board.n_col == 3
-    assert isinstance(dominoes, list)
-    assert set(dominoes) == {Domino(1, 2), Domino(3, 4)}
-
-    # Check a few constraints to be sure
-    # Constraint A
-    assert board.constraints[0][0].constraint_type == ConstraintType.LT
-    # Constraint x (DEAD)
-    assert board.constraints[1][0].constraint_type == ConstraintType.DEAD
-    # Constraint . (FREE)
-    assert board.constraints[0][1].constraint_type == ConstraintType.FREE
-    # Constraint E (EQUAL)
-    assert board.constraints[1][1].constraint_type == ConstraintType.EQUAL
-    # Constraint C (TOTAL)
-    assert board.constraints[1][2].constraint_type == ConstraintType.TOTAL
-
-
-def test_read_toml_file_not_found():
-    with pytest.raises(FileNotFoundError):
-        read_toml("non_existent_file.toml")
-
-
-def test_read_toml_invalid_toml(create_test_toml):
-    content = """
-board = [
-  "A.B"
-  "xEC",
-]
-"""
-    filename = create_test_toml(content)
-    with pytest.raises(ValueError):
-        read_toml(filename)
-
-
-def test_read_toml_missing_board(create_test_toml):
-    content = """
-[constraints]
-A = "<5"
-
-[dominoes]
-tiles = ["12"]
-"""
-    filename = create_test_toml(content)
-    with pytest.raises(ValueError):
-        read_toml(filename)
-
-
-def test_read_toml_missing_constraints(create_test_toml):
-    content = """
-[board]
-layout = ["A.B"]
-
-[dominoes]
-tiles = ["12"]
-"""
-    filename = create_test_toml(content)
-    # The current refactored read_toml handles missing 'constraints' as an empty dict
-    board, dominoes = read_toml(filename)
-    assert isinstance(board, Board)
-
-
-def test_read_toml_missing_dominoes(create_test_toml):
-    content = """
-[board]
-layout = ["A.B"]
-
-[constraints]
-A = "<5"
-"""
-    filename = create_test_toml(content)
-    with pytest.raises(ValueError):
-        read_toml(filename)
+from readfile import read_csv
 
 
 def test_read_csv_success():
@@ -184,19 +75,20 @@ def test_is_valid_constraint():
     assert is_valid_constraint("a<5")
     assert is_valid_constraint("A>10")
     assert is_valid_constraint("b+3")
+    assert is_valid_constraint(">2")
+    assert is_valid_constraint("<3")
     assert not is_valid_constraint("1<5")  # starts with digit
     assert not is_valid_constraint("a<x")  # suffix not digits
     assert not is_valid_constraint("a<")  # len 2, missing suffix
+    assert not is_valid_constraint(">a")
+    assert not is_valid_constraint("<@")
 
 
 def test_get_puzzle_reader():
     """Test the get_puzzle_reader factory function."""
-    from readfile import CsvPuzzleReader, TomlPuzzleReader, get_puzzle_reader
+    from readfile import CsvPuzzleReader, get_puzzle_reader
 
     # Test toml extension
-    reader = get_puzzle_reader("test.toml")
-    assert isinstance(reader, TomlPuzzleReader)
-
     # Test csv extension
     reader = get_puzzle_reader("test.csv")
     assert isinstance(reader, CsvPuzzleReader)
@@ -204,40 +96,6 @@ def test_get_puzzle_reader():
     # Test unsupported extension
     with pytest.raises(ValueError, match="Unsupported format"):
         get_puzzle_reader("test.txt")
-
-
-def test_toml_reader_invalid_constraint_key(create_test_toml):
-    """Test TomlPuzzleReader raises error for invalid constraint keys."""
-    content = """
-[board]
-layout = ["A.B"]
-
-[constraints]
-123 = "<5"  # invalid key (not alpha)
-
-[dominoes]
-tiles = ["12"]
-"""
-    filename = create_test_toml(content)
-    with pytest.raises(ValueError, match="Invalid constraint specification"):
-        read_toml(filename)
-
-
-def test_toml_reader_constraint_key_not_found(create_test_toml):
-    """Test TomlPuzzleReader raises error if constraint key not in layout."""
-    content = """
-[board]
-layout = [".B."]
-
-[constraints]
-A = "<5"  # A not in layout
-
-[dominoes]
-tiles = ["12"]
-"""
-    filename = create_test_toml(content)
-    with pytest.raises(ValueError, match="Constraint key 'A' not found in layout"):
-        read_toml(filename)
 
 
 @pytest.fixture
@@ -334,32 +192,3 @@ def test_csv_reader_invalid_constraint(create_test_csv):
         ValueError, match="Error reading CSV.*Invalid constraint 'abc' at"
     ):
         read_csv(filename)
-
-
-def test_toml_reader_empty_layout(create_test_toml):
-    """Test TomlPuzzleReader handles empty layout."""
-    content = """
-[board]
-layout = []
-
-[dominoes]
-tiles = ["12"]
-"""
-    filename = create_test_toml(content)
-    board, dominoes = read_toml(filename)
-    assert board.n_row == 0
-    assert board.n_col == 0
-
-
-def test_toml_reader_invalid_domino_format(create_test_toml):
-    """Test TomlPuzzleReader skips invalid domino entries."""
-    content = """
-[board]
-layout = ["..."]
-
-[dominoes]
-tiles = ["12", "abc", "x", "34"]
-"""
-    filename = create_test_toml(content)
-    board, dominoes = read_toml(filename)
-    assert set(dominoes) == {Domino(1, 2), Domino(3, 4)}  # only valid ones
